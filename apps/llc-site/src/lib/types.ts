@@ -8,7 +8,6 @@ companyName: string;
 tagline: string;
 description: string;
 email: string;
-phone?: string;
 location?: string;
 links?: SiteLinks;
 services?: string[];

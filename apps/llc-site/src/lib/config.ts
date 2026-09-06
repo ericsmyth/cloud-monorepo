@@ -43,7 +43,6 @@ export function applySiteConfig(config: SiteConfig): void {
   setText('about-company-name', config.companyName);
   setText('about-description', config.description);
   setText('contact-email-text', config.email);
-  setText('contact-phone-text', config.phone);
   setText('contact-location-text', config.location);
 
   setHref('contact-email-link', `mailto:${config.email}`, config.email);
