@@ -9,8 +9,11 @@
 .DS_Store
 Thumbs.db
 
-# Ignore real app config values
-config/llc-site/prod/config.json
+# Ignore everything under config/ except example templates, for every app.
+# The second line re-opens directories so Git can look inside them.
+config/**
+!config/**/
+!config/**/*.example.json
 
 # Ignore IDE settings
 .vscode

@@ -1,0 +1,49 @@
+{
+  "site": {
+    "url": "https://portfolio.example.com",
+    "title": "Your Name | Your Headline",
+    "description": "One or two sentences for search results and link previews.",
+    "accentColor": "#0f766e"
+  },
+  "person": {
+    "name": "Your Name",
+    "headline": "Your Headline",
+    "bio": "A short bio: what you do now, how you got here, and what you like to build.",
+    "location": "Your City, Your State",
+    "email": "you@example.com"
+  },
+  "links": {
+    "github": "https://github.com/your-username",
+    "linkedin": "https://www.linkedin.com/in/your-username"
+  },
+  "skills": [
+    {
+      "group": "Data and orchestration",
+      "items": ["Apache Airflow (MWAA)", "Amazon Athena"]
+    },
+    {
+      "group": "AI platforms",
+      "items": ["Amazon Neptune", "LangSmith"]
+    },
+    {
+      "group": "Infrastructure",
+      "items": ["Terraform", "AWS", "GitLab"]
+    }
+  ],
+  "projects": [
+    {
+      "slug": "ai-data-pipeline",
+      "title": "AI data pipeline",
+      "summary": "An Airflow pipeline that ingests, checks, chunks, embeds and publishes data for AI applications.",
+      "status": "in-design",
+      "tags": ["Airflow", "Athena", "S3"]
+    },
+    {
+      "slug": "graphrag-platform",
+      "title": "GraphRAG knowledge platform",
+      "summary": "Documents become a knowledge graph, and questions are answered by combining graph traversal with retrieval.",
+      "status": "in-design",
+      "tags": ["Neptune", "Athena", "LangSmith"]
+    }
+  ]
+}

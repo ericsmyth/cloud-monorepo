@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+/*
+ * Creates Tailwind utilities such as text-accent and bg-accent.
+ * BaseLayout sets --accent from the config file. "inline" makes the utilities
+ * read that variable directly.
+ */
+@theme inline {
+  --color-accent: var(--accent);
+}
