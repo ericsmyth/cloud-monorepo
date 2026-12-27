@@ -1,16 +1,16 @@
 ---
-// Placeholder that proves config, layout and Tailwind work together.
-// The real home page replaces it in the next change.
-import { config } from '../config';
+import Contact from '../components/sections/Contact.astro';
+import Intro from '../components/sections/Intro.astro';
+import Projects from '../components/sections/Projects.astro';
+import Skills from '../components/sections/Skills.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const { person } = config;
 ---
 
 <BaseLayout>
-  <main class="mx-auto max-w-3xl px-6 py-24">
-    <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">{person.name}</h1>
-    <p class="mt-4 text-xl font-medium text-accent">{person.headline}</p>
-    <p class="mt-6 leading-relaxed text-slate-600">{person.bio}</p>
+  <main class="mx-auto max-w-5xl px-6">
+    <Intro />
+    <Projects />
+    <Skills />
+    <Contact />
   </main>
 </BaseLayout>

@@ -3,9 +3,10 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'astro/config';
-import { parseConfig } from './src/config/schema.ts';
+import { findPlaceholders, parseConfig } from './src/config/schema.ts';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
+const exampleFile = resolve(repoRoot, 'config/portfolio/config.example.json');
 
 /**
  * Pick the config file to build from:
@@ -27,11 +28,20 @@ function findConfigFile(): string {
   if (existsSync(real)) return real;
 
   console.warn('[portfolio] No real config found, using the example values.');
-  return resolve(repoRoot, 'config/portfolio/config.example.json');
+  return exampleFile;
 }
 
+const loadConfig = (file: string) => parseConfig(readFileSync(file, 'utf8'), file);
+
 const configFile = findConfigFile();
-const config = parseConfig(readFileSync(configFile, 'utf8'), configFile);
+const config = loadConfig(configFile);
+
+if (configFile !== exampleFile) {
+  const placeholders = findPlaceholders(config, loadConfig(exampleFile));
+  if (placeholders.length > 0) {
+    console.warn(`[portfolio] Still using example text for: ${placeholders.join(', ')}`);
+  }
+}
 
 // https://astro.build/config
 export default defineConfig({

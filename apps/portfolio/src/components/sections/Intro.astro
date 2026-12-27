@@ -1,0 +1,17 @@
+---
+import { config } from '../../config';
+
+const { person, links } = config;
+const linkClass =
+  'inline-block rounded-lg border border-slate-300 px-4 py-2 font-medium hover:border-accent hover:text-accent';
+---
+
+<header class="py-20 sm:py-28">
+  <h1 class="text-4xl font-bold tracking-tight sm:text-6xl">{person.name}</h1>
+  <p class="mt-4 text-xl font-medium text-accent sm:text-2xl">{person.headline}</p>
+  <p class="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600">{person.bio}</p>
+  <ul class="mt-8 flex flex-wrap gap-3">
+    <li><a href={links.github} class={linkClass}>GitHub</a></li>
+    <li><a href={links.linkedin} class={linkClass}>LinkedIn</a></li>
+  </ul>
+</header>

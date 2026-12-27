@@ -1,0 +1,13 @@
+---
+import { config } from '../../config';
+import Section from '../ui/Section.astro';
+
+const { email, location } = config.person;
+---
+
+<Section id="contact" title="Contact">
+  <a href={`mailto:${email}`} class="text-lg font-medium text-accent underline underline-offset-4">
+    {email}
+  </a>
+  {location && <p class="mt-3 text-slate-600">{location}</p>}
+</Section>

@@ -46,6 +46,28 @@ export const configSchema = z.strictObject({
 export type PortfolioConfig = z.infer<typeof configSchema>;
 export type Project = PortfolioConfig['projects'][number];
 
+/** List the personal fields that still hold the example file's text. */
+export function findPlaceholders(config: PortfolioConfig, example: PortfolioConfig): string[] {
+  // accentColor, skills and projects are left out: keeping those is fine.
+  const personalFields = ({ site, person, links }: PortfolioConfig): Record<string, unknown> => ({
+    'site.url': site.url,
+    'site.title': site.title,
+    'site.description': site.description,
+    'person.name': person.name,
+    'person.headline': person.headline,
+    'person.bio': person.bio,
+    'person.location': person.location,
+    'person.email': person.email,
+    'links.github': links.github,
+    'links.linkedin': links.linkedin,
+  });
+
+  const exampleFields = personalFields(example);
+  return Object.entries(personalFields(config))
+    .filter(([field, value]) => value !== undefined && value === exampleFields[field])
+    .map(([field]) => field);
+}
+
 /** Validate raw JSON text, or stop the build with a list of every problem. */
 export function parseConfig(json: string, source: string): PortfolioConfig {
   let raw: unknown;
