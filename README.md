@@ -1,125 +1,50 @@
 # Cloud Monorepo
 
-Monorepo for cloud infrastructure projects, static sites, and supporting documentation.
+My working repo for AI platform and cloud infrastructure projects: static sites, the Terraform that hosts them, and the AI projects I'm designing next.
 
-This repository is organized to keep application code, deployment configuration, and infrastructure code easy to understand and easy to extend over time.
+## What's here
 
-## Current scope
+| Project | What it is | Status |
+| :------ | :--------- | :----- |
+| [Portfolio](apps/portfolio/README.md) | Astro site generated from one validated config file | Site built, hosting next |
+| AI data pipeline | Airflow pipeline that prepares documents for AI applications | [In design](apps/portfolio/src/content/projects/ai-data-pipeline.md) |
+| GraphRAG knowledge platform | Question answering over a knowledge graph, planned on Amazon Neptune | [In design](apps/portfolio/src/content/projects/graphrag-platform.md) |
+| [LLC site](apps/llc-site/README.md) | Astro business site on S3 and CloudFront | Live |
+| [AWS infrastructure](infra/aws/README.md) | Reusable Terraform modules for static sites and mail DNS | In use |
 
-The current starter project includes:
+## Where to start
 
-- an Astro-based static site at `apps/llc-site`
-- public site configuration under `config/llc-site`
-- AWS Terraform infrastructure under `infra/aws`
-- supporting project documentation under `docs`
+- [Architecture](docs/architecture.md): how the pieces fit together
+- [Decisions](docs/decisions.md): what I chose, why, and what it costs
+- [Deployment](docs/deployment.md): how a change reaches production
 
-## Repository structure
+## Repository layout
 
 ```text
 cloud-monorepo/
-├── .github/
-│   └── workflows/
+├── .github/workflows/   # Deploy pipelines
 ├── apps/
-│   └── llc-site/
-├── config/
-│   └── llc-site/
+│   ├── llc-site/
+│   └── portfolio/
+├── config/              # Example config per app (real values are ignored by Git)
 ├── docs/
-├── infra/
-│   └── aws/
-│       ├── envs/
-│       └── modules/
-└── scripts/
+├── infra/aws/
+│   ├── envs/prod/       # Production environment
+│   └── modules/         # static-site, mail-dns
+└── scripts/             # Config helpers for the LLC site
 ```
 
-## Apps
+## Run the portfolio locally
 
-### `apps/llc-site`
-
-Static Astro site for the LLC website.
-
-Run it locally from the repository root:
+You need Node 22.23.4 or newer. From the repository root:
 
 ```sh
-npm --prefix "./apps/llc-site" install
-npm --prefix "./apps/llc-site" run dev
+npm --prefix ./apps/portfolio install
+npm --prefix ./apps/portfolio run dev
 ```
 
-Build it locally:
+It starts with example content. The [portfolio README](apps/portfolio/README.md) explains how to add your own.
 
-```sh
-npm --prefix "./apps/llc-site" run build
-```
+## Config and secrets
 
-Additional app details live in `apps/llc-site/README.md`.
-
-## Config
-
-Public site content for the Astro app is stored under:
-
-```text
-config/llc-site/
-```
-
-The production config is intended to be copied into:
-
-```text
-apps/llc-site/public/config.json
-```
-
-This keeps business content separate from the frontend implementation.
-
-## Infrastructure
-
-AWS infrastructure for the site is under:
-
-```text
-infra/aws/
-```
-
-Key locations:
-
-- `infra/aws/modules/static-site` for the reusable static site module
-- `infra/aws/envs/prod` for the production environment
-
-The initial AWS design uses:
-
-- S3 for static asset storage
-- CloudFront for CDN and HTTPS delivery
-- Origin Access Control for private S3 access
-- Route53 for DNS
-- ACM for the CloudFront certificate
-
-## GitHub Actions Deploy
-
-The LLC site can be deployed from GitHub Actions using:
-
-```text
-.github/workflows/deploy-llc-site.yml
-```
-
-The workflow expects these repository secrets:
-
-- `AWS_ACCESS_KEY_ID`
-- `AWS_SECRET_ACCESS_KEY`
-- `LLC_SITE_CONFIG_JSON`
-
-The workflow expects these repository variables:
-
-- `AWS_REGION`
-- `LLC_SITE_S3_BUCKET_NAME`
-- `LLC_SITE_CLOUDFRONT_DISTRIBUTION_ID`
-
-## Documentation
-
-Project notes and architecture documents live in:
-
-```text
-docs/
-```
-
-Recommended additions over time:
-
-- architecture overview
-- deployment workflow
-- technical decisions and trade-offs
-
+Everything under `config/` is ignored by Git except `*.example.json` files. Terraform variable files and state are ignored too. Site config is published with the site, so it should never contain secrets.
