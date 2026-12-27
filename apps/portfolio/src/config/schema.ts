@@ -33,6 +33,7 @@ export const configSchema = z.strictObject({
   links: z.strictObject({
     github: httpsUrl,
     linkedin: httpsUrl,
+    repo: httpsUrl.optional(),
   }),
   skills: z.array(z.strictObject({ group: text, items: z.array(text).min(1) })).min(1),
   projects: z
@@ -60,6 +61,7 @@ export function findPlaceholders(config: PortfolioConfig, example: PortfolioConf
     'person.email': person.email,
     'links.github': links.github,
     'links.linkedin': links.linkedin,
+    'links.repo': links.repo,
   });
 
   const exampleFields = personalFields(example);

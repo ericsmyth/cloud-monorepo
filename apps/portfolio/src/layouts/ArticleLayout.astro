@@ -1,0 +1,26 @@
+---
+import { config } from '../config';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  summary: string;
+}
+
+const { title, summary } = Astro.props;
+---
+
+<BaseLayout title={`${title} | ${config.person.name}`} description={summary}>
+  <main class="mx-auto max-w-3xl px-6 py-12 sm:py-16">
+    <a href="/" class="font-medium text-accent hover:underline">&larr; {config.person.name}</a>
+    <header class="mt-10">
+      <slot name="before-title" />
+      <h1 class="mt-4 text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+      <p class="mt-4 text-lg leading-relaxed text-slate-600">{summary}</p>
+      <slot name="after-summary" />
+    </header>
+    <div class="prose mt-12">
+      <slot />
+    </div>
+  </main>
+</BaseLayout>

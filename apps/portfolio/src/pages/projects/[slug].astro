@@ -1,0 +1,29 @@
+---
+import { getEntry, render } from 'astro:content';
+import StatusBadge from '../../components/ui/StatusBadge.astro';
+import TagList from '../../components/ui/TagList.astro';
+import { config } from '../../config';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+
+// Runs at build time and returns one page per project in the config file.
+export function getStaticPaths() {
+  return config.projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+
+// The Markdown is optional: without it, the page still shows the summary.
+const entry = await getEntry('projects', project.slug);
+const Content = entry && (await render(entry)).Content;
+---
+
+<ArticleLayout title={project.title} summary={project.summary}>
+  <StatusBadge slot="before-title" status={project.status} />
+  <div slot="after-summary" class="mt-6">
+    <TagList tags={project.tags} />
+  </div>
+  {Content && <Content />}
+</ArticleLayout>

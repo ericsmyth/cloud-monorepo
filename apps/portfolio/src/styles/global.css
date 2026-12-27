@@ -8,3 +8,39 @@
 @theme inline {
   --color-accent: var(--accent);
 }
+
+/*
+ * Markdown becomes plain tags with no classes, and Tailwind resets their
+ * default styles. This styles article text by tag instead.
+ */
+@layer components {
+  .prose {
+    @apply leading-relaxed text-slate-700;
+
+    h2 {
+      @apply mt-10 mb-3 text-2xl font-bold tracking-tight text-slate-900;
+    }
+
+    p,
+    ul,
+    ol {
+      @apply my-4;
+    }
+
+    ul {
+      @apply list-disc space-y-2 pl-6;
+    }
+
+    ol {
+      @apply list-decimal space-y-2 pl-6;
+    }
+
+    strong {
+      @apply font-semibold text-slate-900;
+    }
+
+    a {
+      @apply font-medium text-accent underline underline-offset-4;
+    }
+  }
+}

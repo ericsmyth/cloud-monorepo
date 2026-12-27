@@ -46,6 +46,9 @@ if (configFile !== exampleFile) {
 // https://astro.build/config
 export default defineConfig({
   site: config.site.url,
+  // Each page is built as folder/index.html, so its address ends in a slash.
+  // This makes the dev server reject links that leave the slash off.
+  trailingSlash: 'always',
   vite: {
     plugins: [tailwindcss()],
     resolve: {

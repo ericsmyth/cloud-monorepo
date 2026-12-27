@@ -1,0 +1,43 @@
+---
+import { config } from '../config';
+import ArticleLayout from '../layouts/ArticleLayout.astro';
+
+const { repo } = config.links;
+---
+
+<ArticleLayout
+  title="How this site is built"
+  summary="A static site, built from one config file, with its infrastructure managed as code."
+>
+  <h2>The site</h2>
+  <p>
+    The pages are built with Astro, TypeScript and Tailwind CSS. Astro turns them into plain HTML
+    ahead of time, so they load quickly and send no JavaScript unless a page needs it.
+  </p>
+
+  <h2>One config file</h2>
+  <p>
+    The name, links, skills and project list all come from a single JSON file, and longer project
+    write-ups are Markdown. The build checks the config first, and stops with a list of problems if
+    anything is missing or malformed. The real file stays out of Git, and the repository includes an
+    example, so anyone can swap in their own details.
+  </p>
+
+  <h2>Hosting</h2>
+  <p>The hosting design keeps running costs low and leaves no servers to maintain:</p>
+  <ul>
+    <li><strong>Amazon S3</strong> stores the built files in a private bucket.</li>
+    <li><strong>Amazon CloudFront</strong> serves them over HTTPS.</li>
+    <li><strong>Amazon Route 53</strong> handles the domain.</li>
+    <li><strong>Terraform</strong> defines all of it as reusable code.</li>
+  </ul>
+
+  <h2>Project demos</h2>
+  <p>
+    Services such as managed Airflow and Neptune cost money even when idle. The project demos will
+    run on sample data in the browser instead, and each one will say so. The code behind them will
+    be in the repository.
+  </p>
+
+  {repo && <p><a href={repo}>Read the source code</a></p>}
+</ArticleLayout>

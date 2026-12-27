@@ -27,5 +27,10 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
   </head>
   <body class="min-h-screen bg-white text-slate-900 antialiased">
     <slot />
+    <footer class="mx-auto max-w-5xl px-6 py-10 text-sm text-slate-600">
+      <a href="/how-this-site-is-built/" class="underline underline-offset-4 hover:text-accent">
+        How this site is built
+      </a>
+    </footer>
   </body>
 </html>
