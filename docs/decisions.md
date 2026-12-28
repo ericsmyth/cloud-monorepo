@@ -50,10 +50,10 @@ The main technical choices in this repo, why I made them, and what each one cost
 
 **Cost:** S3's website features, such as finding `index.html` in a folder, aren't available. Sub-pages need a CloudFront function.
 
-## Short-lived AWS credentials for the portfolio (planned)
+## Short-lived AWS credentials for the portfolio
 
 **Choice:** Have GitHub Actions request temporary AWS credentials through OIDC.
 
 **Why:** There is no long-lived key to store, leak or rotate.
 
-**Cost:** It needs an identity provider and an IAM role in AWS first. The LLC site still uses stored access keys and could move over later.
+**Cost:** It needs an identity provider and an IAM role in AWS, defined in `infra/aws/envs/prod/github-actions.tf`. The role only accepts jobs from this repo that run in the `portfolio` GitHub environment, and can only upload to the portfolio bucket and clear its cache. The LLC site still uses stored access keys and could move over later. Each site has its own GitHub Actions workflow, so a change to one does not deploy the other.

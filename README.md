@@ -45,6 +45,10 @@ npm --prefix ./apps/portfolio run dev
 
 It starts with example content. The [portfolio README](apps/portfolio/README.md) explains how to add your own.
 
+## Deploy
+
+The LLC site and the portfolio each have their own GitHub Actions workflow. Details are in [docs/deployment.md](docs/deployment.md).
+
 ## Config and secrets
 
 Everything under `config/` is ignored by Git except `*.example.json` files. Terraform variable files and state are ignored too. Site config is published with the site, so it should never contain secrets.

@@ -44,5 +44,5 @@ The two sites handle config differently.
 
 ## Planned
 
-- **Portfolio launch:** hosting is defined in Terraform, and the deploy workflow comes next. The portfolio turns on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
+- **Portfolio launch:** hosting is defined in Terraform. The deploy workflow uses a dedicated IAM role and GitHub environment, separate from the LLC site. The portfolio turns on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
 - **AI projects:** the data pipeline will produce the documents that the GraphRAG platform uses. Their demos will run on sample data in the browser.

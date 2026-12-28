@@ -37,3 +37,8 @@ output "portfolio_site_url" {
   description = "Public address of the portfolio."
   value       = module.portfolio.site_url
 }
+
+output "portfolio_deploy_role_arn" {
+  description = "IAM role GitHub Actions uses to deploy the portfolio."
+  value       = aws_iam_role.portfolio_deploy.arn
+}

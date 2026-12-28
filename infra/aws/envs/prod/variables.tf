@@ -65,6 +65,22 @@ variable "portfolio_hosted_zone_id" {
   type        = string
 }
 
+variable "github_repository" {
+  description = "GitHub repository allowed to deploy, as owner/name."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$", var.github_repository))
+    error_message = "Use the form owner/name, such as octo-org/octo-repo."
+  }
+}
+
+variable "github_oidc_provider_arn" {
+  description = "ARN of an existing GitHub OIDC provider in this account. Leave unset to create one."
+  type        = string
+  default     = null
+}
+
 variable "tags" {
   description = "Additional tags applied to resources."
   type        = map(string)

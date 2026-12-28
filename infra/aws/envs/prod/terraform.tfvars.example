@@ -18,6 +18,10 @@ mail_mx_records = [
 portfolio_domain_name    = "portfolio.example.com"
 portfolio_hosted_zone_id = "Z0987654321ZYXWV"
 
+github_repository = "octo-org/octo-repo"
+# Only if the account already has a GitHub OIDC provider:
+# github_oidc_provider_arn = "arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com"
+
 tags = {
   Owner       = "Eric"
   Project     = "llc-site"

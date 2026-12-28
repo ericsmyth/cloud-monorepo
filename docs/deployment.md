@@ -1,10 +1,10 @@
 # Deployment
 
-Infrastructure and site content are deployed separately. Terraform is run by hand, and GitHub Actions deploys the LLC site.
+Infrastructure and site content are deployed separately. Terraform is run by hand. GitHub Actions deploys each site from its own workflow, so a change to one does not deploy the other.
 
 ## Infrastructure
 
-Terraform creates the bucket, CloudFront distribution and DNS records. Run it when the infrastructure changes, not for content updates.
+Terraform creates the buckets, CloudFront distributions, DNS records and the portfolio's deploy role. Run it when the infrastructure changes, not for content updates.
 
 The [prod environment README](../infra/aws/envs/prod/README.md) covers the state bucket, variables and commands. Always read the `plan` output before running `apply`.
 
@@ -28,7 +28,7 @@ It then:
 
 ### GitHub settings
 
-The workflow uses the `prod` environment.
+The workflow uses the `prod` environment and stored AWS keys.
 
 | Type | Name |
 | :--- | :--- |
@@ -45,10 +45,34 @@ The last two values come from the Terraform outputs `bucket_name` and `cloudfron
 
 Revert the commit on `main`. If it touched the paths above, the workflow deploys the previous version. If the problem was in the config secret, fix the secret and start the workflow by hand.
 
-## Portfolio (planned)
+## Portfolio
 
-The portfolio isn't deployed yet. Its workflow will:
+[`deploy-portfolio.yml`](../.github/workflows/deploy-portfolio.yml) is a separate workflow. Pull requests that touch the portfolio type-check and build it. A push to `main` (or a run from the Actions tab) deploys it.
 
-- use short-lived AWS credentials through OIDC, with no stored keys
-- set `PORTFOLIO_CONFIG`, so a missing config fails the build instead of publishing example text
-- run only when the portfolio changes
+Deploy uses short-lived AWS credentials through OIDC. No AWS keys are stored. The IAM role only accepts jobs from this repository that run in the `portfolio` GitHub environment, and can only upload to the portfolio bucket and clear its cache.
+
+It then:
+
+1. type-checks and builds with the example config (the Check job)
+2. writes the real config from a GitHub secret
+3. builds again, failing if that file is missing instead of publishing example text
+4. uploads the files to S3, deleting any that are no longer in the build
+5. clears the CloudFront cache
+
+### GitHub settings
+
+Create a GitHub environment named `portfolio` and limit it to the `main` branch. Add these on that environment:
+
+| Type | Name | Source |
+| :--- | :--- | :----- |
+| Secret | `PORTFOLIO_CONFIG_JSON` | Contents of `config/portfolio/prod/config.json` |
+| Variable | `AWS_REGION` | Same region as the other AWS resources |
+| Variable | `PORTFOLIO_S3_BUCKET_NAME` | Terraform output `portfolio_bucket_name` |
+| Variable | `PORTFOLIO_CLOUDFRONT_DISTRIBUTION_ID` | Terraform output `portfolio_cloudfront_distribution_id` |
+| Variable | `PORTFOLIO_DEPLOY_ROLE_ARN` | Terraform output `portfolio_deploy_role_arn` |
+
+`AWS_REGION` can be a repository variable instead, shared with the LLC site.
+
+### Undo a bad deploy
+
+Revert the commit on `main`. If it touched the portfolio paths, the workflow deploys the previous version. If the problem was in the config secret, fix the secret and start the workflow by hand.

@@ -51,6 +51,8 @@ module "example_site" {
 | Name | Description |
 | :--- | :---------- |
 | `bucket_name` | Bucket to upload the site to |
+| `bucket_arn` | Bucket ARN, for IAM policies |
+| `cloudfront_distribution_arn` | Distribution ARN, for IAM policies |
 | `cloudfront_distribution_id` | Needed to clear the cache after a deploy |
 | `cloudfront_distribution_domain_name` | CloudFront's own address for the site |
 | `site_url` | Public address of the site |
