@@ -35,6 +35,12 @@ variable "default_root_object" {
   default     = "index.html"
 }
 
+variable "enable_directory_index" {
+  description = "Whether to serve index.html for sub-page addresses such as /about/."
+  type        = bool
+  default     = false
+}
+
 variable "price_class" {
   description = "CloudFront price class."
   type        = string

@@ -8,6 +8,7 @@ Hosts a static website in a private S3 bucket behind CloudFront, with a Route 53
 - CloudFront distribution that redirects HTTP to HTTPS (TLS 1.2 or newer)
 - Origin Access Control and a bucket policy, so only this distribution can read the bucket
 - Route 53 alias record pointing the domain at CloudFront
+- Optional CloudFront function that finds `index.html` for sub-pages
 
 ## Before you use it
 
@@ -40,6 +41,7 @@ module "example_site" {
 | `acm_certificate_arn` | Yes | | Certificate in `us-east-1` |
 | `site_bucket_name` | No | `null` | Bucket name. If unset, it's built from the project, environment and domain. |
 | `default_root_object` | No | `index.html` | File served at the root address |
+| `enable_directory_index` | No | `false` | Serves `about/index.html` for `/about/` and `/about`. Turn on for sites with more than one page. |
 | `price_class` | No | `PriceClass_100` | Which CloudFront locations are used |
 | `enable_ipv6` | No | `true` | Turns on IPv6 for the distribution |
 | `tags` | No | `{}` | Extra tags for resources |
@@ -55,6 +57,6 @@ module "example_site" {
 
 ## Current limits
 
-- **Sub-pages:** only the root address maps to `index.html`. An address such as `/about/` returns an error, even if `about/index.html` exists.
+- **Sub-pages:** these return an error unless `enable_directory_index` is on. With it on, a file whose name has no dot can't be served directly.
 - **Error pages:** there is no custom page for missing files.
 - **IPv6 DNS:** the module creates an A record but no AAAA record, so visitors reach the domain over IPv4.

@@ -39,6 +39,17 @@ resource "aws_cloudfront_origin_access_control" "site" {
   signing_protocol                  = "sigv4"
 }
 
+# Only created when a site opts in, so existing sites are unaffected.
+resource "aws_cloudfront_function" "directory_index" {
+  count = var.enable_directory_index ? 1 : 0
+
+  name    = "${var.project_name}-${var.environment}-directory-index"
+  comment = "Serves index.html for page addresses on ${var.domain_name}"
+  runtime = "cloudfront-js-2.0"
+  publish = true
+  code    = file("${path.module}/functions/directory-index.js")
+}
+
 resource "aws_cloudfront_distribution" "site" {
   enabled             = true
   is_ipv6_enabled     = var.enable_ipv6
@@ -60,6 +71,15 @@ resource "aws_cloudfront_distribution" "site" {
     allowed_methods        = ["GET", "HEAD", "OPTIONS"]
     cached_methods         = ["GET", "HEAD", "OPTIONS"]
     cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
+
+    dynamic "function_association" {
+      for_each = aws_cloudfront_function.directory_index
+
+      content {
+        event_type   = "viewer-request"
+        function_arn = function_association.value.arn
+      }
+    }
   }
 
   restrictions {

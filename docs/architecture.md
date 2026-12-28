@@ -44,6 +44,5 @@ The two sites handle config differently.
 
 ## Planned
 
-- **Portfolio hosting:** a second use of the `static-site` module, on a subdomain.
-- **Sub-page addresses:** CloudFront currently maps only the root address to `index.html`. The portfolio has pages such as `/projects/ai-data-pipeline/`, so it needs a small CloudFront function to find the right file.
+- **Portfolio hosting:** a second use of the `static-site` module, on a subdomain. It will turn on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
 - **AI projects:** the data pipeline will produce the documents that the GraphRAG platform uses. Their demos will run on sample data in the browser.
