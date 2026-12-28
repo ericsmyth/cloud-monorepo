@@ -55,6 +55,16 @@ variable "mail_mx_records" {
   default = []
 }
 
+variable "portfolio_domain_name" {
+  description = "Domain name for the portfolio site, such as portfolio.example.com."
+  type        = string
+}
+
+variable "portfolio_hosted_zone_id" {
+  description = "Route53 hosted zone ID for the portfolio's parent domain."
+  type        = string
+}
+
 variable "tags" {
   description = "Additional tags applied to resources."
   type        = map(string)

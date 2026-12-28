@@ -10,8 +10,8 @@ The [prod environment README](../infra/aws/envs/prod/README.md) covers the state
 
 Before the first run you need:
 
-- a Route 53 hosted zone for the domain
-- an ACM certificate in `us-east-1` that covers the domain
+- a Route 53 hosted zone for each domain
+- an ACM certificate in `us-east-1` for the LLC site (Terraform creates the one for the portfolio)
 - an S3 bucket for Terraform state
 
 ## LLC site

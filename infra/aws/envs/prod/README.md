@@ -1,6 +1,11 @@
 # AWS Prod Environment
 
-Terraform environment for the production AWS deployment of the LLC static site.
+Terraform environment for the production AWS deployment of both static sites.
+
+- `main.tf`: the LLC site and its mail DNS
+- `portfolio.tf`: the portfolio and its certificate
+
+The LLC site uses a certificate created outside Terraform. The portfolio's certificate is created and validated here.
 
 ## Terraform state
 

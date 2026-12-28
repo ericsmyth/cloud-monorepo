@@ -19,7 +19,7 @@ flowchart LR
 - **S3** stores the built files. The bucket blocks all public access.
 - **CloudFront** serves the files over HTTPS and redirects HTTP. It signs its requests to S3 using Origin Access Control, and the bucket policy accepts only that distribution.
 - **Route 53** points the domain at CloudFront.
-- **ACM** provides the certificate. It is created outside this Terraform and must be in `us-east-1`, which CloudFront requires.
+- **ACM** provides the certificate, which must be in `us-east-1` for CloudFront. Terraform creates the one for the portfolio. The one for the LLC site was created by hand.
 
 There are no servers to run or patch.
 
@@ -39,10 +39,10 @@ The two sites handle config differently.
 ## Terraform layout
 
 - `infra/aws/modules/` holds reusable modules: `static-site` for hosting and `mail-dns` for mail records.
-- `infra/aws/envs/prod/` calls those modules with production values. It currently covers the LLC site only.
+- `infra/aws/envs/prod/` calls those modules with production values. The LLC site is in `main.tf` and the portfolio is in `portfolio.tf`.
 - State is stored in a separate S3 bucket, created by hand before the first run.
 
 ## Planned
 
-- **Portfolio hosting:** a second use of the `static-site` module, on a subdomain. It will turn on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
+- **Portfolio launch:** hosting is defined in Terraform, and the deploy workflow comes next. The portfolio turns on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
 - **AI projects:** the data pipeline will produce the documents that the GraphRAG platform uses. Their demos will run on sample data in the browser.
