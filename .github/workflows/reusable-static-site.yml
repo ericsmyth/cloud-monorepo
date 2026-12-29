@@ -67,6 +67,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 jobs:
   check:
@@ -95,6 +96,9 @@ jobs:
     if: inputs.enable_deploy
     environment: ${{ inputs.github_environment }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     env:
       AWS_REGION: ${{ vars[inputs.aws_region_var] }}
       S3_BUCKET_NAME: ${{ vars[inputs.s3_bucket_var] }}
