@@ -30,20 +30,19 @@ jobs:
   deploy:
     needs: check
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
-    environment: portfolio
     permissions:
       contents: read
       id-token: write
     uses: ./.github/workflows/reusable-static-site.yml
+    secrets: inherit
     with:
       app_directory: apps/portfolio
       enable_deploy: true
-      s3_bucket_name: ${{ vars.PORTFOLIO_S3_BUCKET_NAME }}
-      cloudfront_distribution_id: ${{ vars.PORTFOLIO_CLOUDFRONT_DISTRIBUTION_ID }}
-      aws_region: ${{ vars.AWS_REGION }}
+      github_environment: portfolio
+      s3_bucket_var: PORTFOLIO_S3_BUCKET_NAME
+      cloudfront_id_var: PORTFOLIO_CLOUDFRONT_DISTRIBUTION_ID
+      deploy_role_var: PORTFOLIO_DEPLOY_ROLE_ARN
       use_oidc: true
-      deploy_role_arn: ${{ vars.PORTFOLIO_DEPLOY_ROLE_ARN }}
       config_mode: build-time
       production_config_path: config/portfolio/prod/config.json
-    secrets:
-      config_json: ${{ secrets.PORTFOLIO_CONFIG_JSON }}
+      config_secret_name: PORTFOLIO_CONFIG_JSON

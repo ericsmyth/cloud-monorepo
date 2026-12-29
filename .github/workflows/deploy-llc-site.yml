@@ -18,18 +18,15 @@ permissions:
 
 jobs:
   deploy:
-    environment: prod
     uses: ./.github/workflows/reusable-static-site.yml
+    secrets: inherit
     with:
       app_directory: apps/llc-site
       enable_deploy: true
-      s3_bucket_name: ${{ vars.LLC_SITE_S3_BUCKET_NAME }}
-      cloudfront_distribution_id: ${{ vars.LLC_SITE_CLOUDFRONT_DISTRIBUTION_ID }}
-      aws_region: ${{ vars.AWS_REGION }}
+      github_environment: prod
+      s3_bucket_var: LLC_SITE_S3_BUCKET_NAME
+      cloudfront_id_var: LLC_SITE_CLOUDFRONT_DISTRIBUTION_ID
       use_oidc: false
       config_mode: runtime-copy
       production_config_path: config/llc-site/prod/config.json
-    secrets:
-      config_json: ${{ secrets.LLC_SITE_CONFIG_JSON }}
-      aws_access_key_id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-      aws_secret_access_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+      config_secret_name: LLC_SITE_CONFIG_JSON
