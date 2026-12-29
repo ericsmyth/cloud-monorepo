@@ -1,10 +1,10 @@
 name: Deploy Portfolio
 
-# Separate from the LLC site workflow. Changing one site does not deploy the other.
 on:
   workflow_dispatch:
   pull_request:
     paths:
+      - ".github/workflows/reusable-static-site.yml"
       - ".github/workflows/deploy-portfolio.yml"
       - "apps/portfolio/**"
       - "config/portfolio/**"
@@ -12,6 +12,7 @@ on:
     branches:
       - main
     paths:
+      - ".github/workflows/reusable-static-site.yml"
       - ".github/workflows/deploy-portfolio.yml"
       - "apps/portfolio/**"
       - "config/portfolio/**"
@@ -21,77 +22,28 @@ permissions:
 
 jobs:
   check:
-    name: Check
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: apps/portfolio/package-lock.json
-
-      - name: Install app dependencies
-        run: npm --prefix "./apps/portfolio" ci
-
-      - name: Type-check and build with example config
-        run: npm --prefix "./apps/portfolio" run build
+    uses: ./.github/workflows/reusable-static-site.yml
+    with:
+      app_directory: apps/portfolio
+      enable_check: true
 
   deploy:
-    name: Deploy
     needs: check
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     environment: portfolio
-    runs-on: ubuntu-latest
     permissions:
       contents: read
       id-token: write
-    env:
-      AWS_REGION: ${{ vars.AWS_REGION }}
-      S3_BUCKET_NAME: ${{ vars.PORTFOLIO_S3_BUCKET_NAME }}
-      CLOUDFRONT_DISTRIBUTION_ID: ${{ vars.PORTFOLIO_CLOUDFRONT_DISTRIBUTION_ID }}
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: apps/portfolio/package-lock.json
-
-      - name: Install app dependencies
-        run: npm --prefix "./apps/portfolio" ci
-
-      - name: Write production site config
-        env:
-          PORTFOLIO_CONFIG_JSON: ${{ secrets.PORTFOLIO_CONFIG_JSON }}
-        run: |
-          if [[ -z "${PORTFOLIO_CONFIG_JSON}" ]]; then
-            echo "Missing secret PORTFOLIO_CONFIG_JSON." >&2
-            exit 1
-          fi
-          mkdir -p "./config/portfolio/prod"
-          printf '%s' "${PORTFOLIO_CONFIG_JSON}" > "./config/portfolio/prod/config.json"
-
-      - name: Type-check and build with production config
-        env:
-          PORTFOLIO_CONFIG: config/portfolio/prod/config.json
-        run: npm --prefix "./apps/portfolio" run build
-
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v6
-        with:
-          role-to-assume: ${{ vars.PORTFOLIO_DEPLOY_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-
-      - name: Sync build output to S3
-        run: aws s3 sync "./apps/portfolio/dist/" "s3://${S3_BUCKET_NAME}" --delete
-
-      - name: Invalidate CloudFront cache
-        run: aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" --paths "/*"
+    uses: ./.github/workflows/reusable-static-site.yml
+    with:
+      app_directory: apps/portfolio
+      enable_deploy: true
+      s3_bucket_name: ${{ vars.PORTFOLIO_S3_BUCKET_NAME }}
+      cloudfront_distribution_id: ${{ vars.PORTFOLIO_CLOUDFRONT_DISTRIBUTION_ID }}
+      aws_region: ${{ vars.AWS_REGION }}
+      use_oidc: true
+      deploy_role_arn: ${{ vars.PORTFOLIO_DEPLOY_ROLE_ARN }}
+      config_mode: build-time
+      production_config_path: config/portfolio/prod/config.json
+    secrets:
+      config_json: ${{ secrets.PORTFOLIO_CONFIG_JSON }}

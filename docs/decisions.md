@@ -56,4 +56,4 @@ The main technical choices in this repo, why I made them, and what each one cost
 
 **Why:** There is no long-lived key to store, leak or rotate.
 
-**Cost:** It needs an identity provider and an IAM role in AWS, defined in `infra/aws/envs/prod/github-actions.tf`. The role only accepts jobs from this repo that run in the `portfolio` GitHub environment, and can only upload to the portfolio bucket and clear its cache. The LLC site still uses stored access keys and could move over later. Each site has its own GitHub Actions workflow, so a change to one does not deploy the other.
+**Cost:** It needs an identity provider (`github-oidc-provider`) and a per-site role (`github-oidc-deploy`). The portfolio role only accepts jobs from this repo that run in the `portfolio` GitHub environment, and can only upload to the portfolio bucket and clear its cache. The LLC site still uses stored access keys and could move over later by calling `github-oidc-deploy` a second time. Each site has its own GitHub Actions workflow, so a change to one does not deploy the other. Shared steps live in a reusable workflow.

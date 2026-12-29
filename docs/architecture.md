@@ -1,10 +1,10 @@
 # Architecture
 
-This repo holds two static sites and the AWS infrastructure to host them. The LLC site is live. The portfolio is built, and its hosting is planned.
+This repo holds two static sites and the AWS infrastructure to host them. Both are live.
 
 ## Hosting
 
-The LLC site runs on this design today, and the portfolio will use it too. It is defined once, in the [`static-site` module](../infra/aws/modules/static-site/README.md).
+Both sites use the [`static-site` module](../infra/aws/modules/static-site/README.md).
 
 ```mermaid
 flowchart LR
@@ -38,11 +38,14 @@ The two sites handle config differently.
 
 ## Terraform layout
 
-- `infra/aws/modules/` holds reusable modules: `static-site` for hosting and `mail-dns` for mail records.
-- `infra/aws/envs/prod/` calls those modules with production values. The LLC site is in `main.tf` and the portfolio is in `portfolio.tf`.
+- `infra/aws/modules/` holds reusable capabilities: `static-site`, `acm-certificate`, `github-oidc-provider`, `github-oidc-deploy` and `mail-dns`.
+- `infra/aws/envs/prod/` composes those modules. The LLC site is in `main_llc.tf` and the portfolio is in `main_portfolio.tf`.
 - State is stored in a separate S3 bucket, created by hand before the first run.
+
+## Deploy
+
+Each site has its own GitHub Actions workflow. Shared build and upload steps live in a reusable workflow. The portfolio assumes an IAM role through OIDC. The LLC site still uses stored access keys.
 
 ## Planned
 
-- **Portfolio launch:** hosting is defined in Terraform. The deploy workflow uses a dedicated IAM role and GitHub environment, separate from the LLC site. The portfolio turns on the module's `enable_directory_index` option, a small CloudFront function that finds the right file for pages such as `/projects/ai-data-pipeline/`.
 - **AI projects:** the data pipeline will produce the documents that the GraphRAG platform uses. Their demos will run on sample data in the browser.

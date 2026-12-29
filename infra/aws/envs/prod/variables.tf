@@ -3,34 +3,34 @@ variable "aws_region" {
   type        = string
 }
 
-variable "project_name" {
-  description = "Short project name used for naming and tags."
-  type        = string
-}
-
-variable "site_bucket_name" {
-  description = "Explicit S3 bucket name for static site assets."
-  type        = string
-}
-
 variable "environment" {
   description = "Deployment environment."
   type        = string
   default     = "prod"
 }
 
-variable "domain_name" {
-  description = "Primary domain name for the site."
+variable "llc_project_name" {
+  description = "Short project name used for LLC site naming and tags."
   type        = string
 }
 
-variable "hosted_zone_id" {
-  description = "Route53 hosted zone ID for the domain."
+variable "llc_site_bucket_name" {
+  description = "Explicit S3 bucket name for LLC site assets."
   type        = string
 }
 
-variable "acm_certificate_arn" {
-  description = "ARN of an ACM certificate in us-east-1."
+variable "llc_domain_name" {
+  description = "Primary domain name for the LLC site."
+  type        = string
+}
+
+variable "llc_hosted_zone_id" {
+  description = "Route53 hosted zone ID for the LLC domain."
+  type        = string
+}
+
+variable "llc_acm_certificate_arn" {
+  description = "ARN of an existing ACM certificate in us-east-1 for the LLC site."
   type        = string
 }
 
@@ -82,7 +82,7 @@ variable "github_oidc_provider_arn" {
 }
 
 variable "tags" {
-  description = "Additional tags applied to resources."
+  description = "Shared tags such as Owner. Do not set Project here; each site sets it from its project name."
   type        = map(string)
   default     = {}
 }

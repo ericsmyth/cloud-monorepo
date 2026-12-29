@@ -2,6 +2,8 @@
 
 Infrastructure and site content are deployed separately. Terraform is run by hand. GitHub Actions deploys each site from its own workflow, so a change to one does not deploy the other.
 
+Both workflows call [`.github/workflows/reusable-static-site.yml`](../.github/workflows/reusable-static-site.yml) for install, build, upload and cache invalidation. Site-specific values stay in the caller files.
+
 ## Infrastructure
 
 Terraform creates the buckets, CloudFront distributions, DNS records and the portfolio's deploy role. Run it when the infrastructure changes, not for content updates.
@@ -22,7 +24,7 @@ It then:
 
 1. installs dependencies
 2. writes the real config from a GitHub secret
-3. builds the site
+3. copies that file into the app and builds the site
 4. uploads the files to S3, deleting any that are no longer in the build
 5. clears the CloudFront cache
 
@@ -39,7 +41,7 @@ The workflow uses the `prod` environment and stored AWS keys.
 | Variable | `LLC_SITE_S3_BUCKET_NAME` |
 | Variable | `LLC_SITE_CLOUDFRONT_DISTRIBUTION_ID` |
 
-The last two values come from the Terraform outputs `bucket_name` and `cloudfront_distribution_id`.
+The last two values come from the Terraform outputs `llc_bucket_name` and `llc_cloudfront_distribution_id`. GitHub variable names stay as they are.
 
 ### Undo a bad deploy
 

@@ -9,6 +9,9 @@ infra/aws/
 ├── envs/
 │   └── prod/
 └── modules/
+    ├── acm-certificate/
+    ├── github-oidc-deploy/
+    ├── github-oidc-provider/
     ├── mail-dns/
     └── static-site/
 ```
@@ -26,6 +29,9 @@ The current AWS implementation is focused on a low-cost static site deployment u
 ## Key locations
 
 - `infra/aws/modules/static-site` contains the reusable AWS static-site module
+- `infra/aws/modules/acm-certificate` requests and validates an ACM certificate for CloudFront
+- `infra/aws/modules/github-oidc-provider` creates the account-wide GitHub identity provider
+- `infra/aws/modules/github-oidc-deploy` creates a deploy role for one site
 - `infra/aws/modules/mail-dns` contains the Route53 mail records module
 - `infra/aws/envs/prod` contains the production environment configuration
 

@@ -47,7 +47,7 @@ It starts with example content. The [portfolio README](apps/portfolio/README.md)
 
 ## Deploy
 
-The LLC site and the portfolio each have their own GitHub Actions workflow. Details are in [docs/deployment.md](docs/deployment.md).
+The LLC site and the portfolio each have their own GitHub Actions workflow. Shared build and upload steps live in a reusable workflow. Details are in [docs/deployment.md](docs/deployment.md).
 
 ## Config and secrets
 

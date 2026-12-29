@@ -1,0 +1,152 @@
+name: Reusable static site
+
+on:
+  workflow_call:
+    inputs:
+      app_directory:
+        description: Path to the Astro app, such as apps/portfolio
+        required: true
+        type: string
+      node_version:
+        required: false
+        type: string
+        default: "24"
+      enable_check:
+        description: Type-check and build with committed example config.
+        required: false
+        type: boolean
+        default: false
+      enable_deploy:
+        description: Build with the production config and upload to AWS.
+        required: false
+        type: boolean
+        default: false
+      s3_bucket_name:
+        required: false
+        type: string
+        default: ""
+      cloudfront_distribution_id:
+        required: false
+        type: string
+        default: ""
+      aws_region:
+        required: false
+        type: string
+        default: ""
+      use_oidc:
+        required: false
+        type: boolean
+        default: false
+      deploy_role_arn:
+        required: false
+        type: string
+        default: ""
+      config_mode:
+        description: build-time writes a file and sets PORTFOLIO_CONFIG. runtime-copy writes a file and runs npm run sync-config.
+        required: false
+        type: string
+        default: build-time
+      production_config_path:
+        description: Where to write the production config JSON
+        required: false
+        type: string
+        default: ""
+    secrets:
+      config_json:
+        required: false
+      aws_access_key_id:
+        required: false
+      aws_secret_access_key:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    if: inputs.enable_check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.app_directory }}/package-lock.json
+
+      - name: Install app dependencies
+        run: npm --prefix "./${{ inputs.app_directory }}" ci
+
+      - name: Type-check and build with example config
+        run: npm --prefix "./${{ inputs.app_directory }}" run build
+
+  deploy:
+    name: Deploy
+    if: inputs.enable_deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ inputs.aws_region }}
+      S3_BUCKET_NAME: ${{ inputs.s3_bucket_name }}
+      CLOUDFRONT_DISTRIBUTION_ID: ${{ inputs.cloudfront_distribution_id }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ inputs.node_version }}
+          cache: npm
+          cache-dependency-path: ${{ inputs.app_directory }}/package-lock.json
+
+      - name: Install app dependencies
+        run: npm --prefix "./${{ inputs.app_directory }}" ci
+
+      - name: Write production site config
+        env:
+          CONFIG_JSON: ${{ secrets.config_json }}
+          CONFIG_PATH: ${{ inputs.production_config_path }}
+        run: |
+          if [[ -z "${CONFIG_JSON}" ]]; then
+            echo "Missing production config secret." >&2
+            exit 1
+          fi
+          mkdir -p "$(dirname "${CONFIG_PATH}")"
+          printf '%s' "${CONFIG_JSON}" > "${CONFIG_PATH}"
+
+      - name: Sync production config into Astro app
+        if: inputs.config_mode == 'runtime-copy'
+        run: npm --prefix "./${{ inputs.app_directory }}" run sync-config
+
+      - name: Build Astro site
+        env:
+          PORTFOLIO_CONFIG: ${{ inputs.config_mode == 'build-time' && inputs.production_config_path || '' }}
+        run: npm --prefix "./${{ inputs.app_directory }}" run build
+
+      - name: Configure AWS credentials with OIDC
+        if: inputs.use_oidc
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ inputs.deploy_role_arn }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Configure AWS credentials with access keys
+        if: ${{ !inputs.use_oidc }}
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.aws_access_key_id }}
+          aws-secret-access-key: ${{ secrets.aws_secret_access_key }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sync build output to S3
+        run: aws s3 sync "./${{ inputs.app_directory }}/dist/" "s3://${S3_BUCKET_NAME}" --delete
+
+      - name: Invalidate CloudFront cache
+        run: aws cloudfront create-invalidation --distribution-id "${CLOUDFRONT_DISTRIBUTION_ID}" --paths "/*"

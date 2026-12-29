@@ -1,10 +1,11 @@
-aws_region          = "us-west-1"
-project_name        = "llc-site"
-site_bucket_name    = "your-bucket-name"
-environment         = "prod"
-domain_name         = "example.com"
-hosted_zone_id      = "Z1234567890ABCDE"
-acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
+aws_region   = "us-west-1"
+environment  = "prod"
+
+llc_project_name        = "llc-site"
+llc_site_bucket_name    = "your-bucket-name"
+llc_domain_name         = "example.com"
+llc_hosted_zone_id      = "Z1234567890ABCDE"
+llc_acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/00000000-0000-0000-0000-000000000000"
 
 mail_record_name = ""
 mail_ttl         = 300
@@ -24,7 +25,6 @@ github_repository = "octo-org/octo-repo"
 
 tags = {
   Owner       = "Eric"
-  Project     = "llc-site"
   Environment = "prod"
   ManagedBy   = "Terraform"
 }
